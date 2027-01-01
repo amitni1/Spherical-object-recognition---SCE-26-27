@@ -7,7 +7,7 @@ This deep learning project compares 11 frozen pretrained models on photos of rou
 - **Part A:** 5 supervised models, pretrained with labels.
 - **Part B:** 6 self-supervised models, pretrained without labels (DINO, DINOv2 and MoCo v3).
 
-![Test macro-F1 against time per image, full images](images/accuracy_vs_speed.png)
+![Test macro-F1 against time per image, full images](graphs/accuracy_vs_speed.png)
 
 ## Main results
 
@@ -92,21 +92,21 @@ These tables show each classifier separately, always trained with augmentation. 
 
 **Full images**
 
-![Part A, full images: macro-F1 and accuracy of every model and classifier](images/table_part_a_full.png)
+![Part A, full images: macro-F1 and accuracy of every model and classifier](graphs/table_part_a_full.png)
 
-![Part B, full images: macro-F1 and accuracy of every model and classifier](images/table_part_b_full.png)
+![Part B, full images: macro-F1 and accuracy of every model and classifier](graphs/table_part_b_full.png)
 
 **Cropped images**
 
-![Part A, cropped images: macro-F1 and accuracy of every model and classifier](images/table_part_a_cropped.png)
+![Part A, cropped images: macro-F1 and accuracy of every model and classifier](graphs/table_part_a_cropped.png)
 
-![Part B, cropped images: macro-F1 and accuracy of every model and classifier](images/table_part_b_cropped.png)
+![Part B, cropped images: macro-F1 and accuracy of every model and classifier](graphs/table_part_b_cropped.png)
 
 For every model, the best score comes from logistic regression, the linear head or the MLP head, sometimes tied with another classifier. kNN, SVM and random forest are usually weaker.
 
 ### Time, size and memory
 
-![Time per photo, model size and peak GPU memory of every model](images/time_size_memory.png)
+![Time per photo, model size and peak GPU memory of every model](graphs/time_size_memory.png)
 
 DINOv2 ViT-L/14 is the most accurate model on full images, but also by far the slowest and largest. DINOv2 ViT-S/14 is about 12 times faster and scores 1.7 points lower.
 
@@ -114,57 +114,57 @@ DINOv2 ViT-L/14 is the most accurate model on full images, but also by far the s
 
 The next graphs compare the chosen model of each part, meaning the one with the best validation score. Part A is ConvNeXt-B (22k) on both image types. Part B is DINOv2 ViT-L/14 on full images and DINOv2 ViT-B/14 on cropped images.
 
-![Confusion matrices of the chosen models, full images](images/confusion_matrices_full.png)
+![Confusion matrices of the chosen models, full images](graphs/confusion_matrices_full.png)
 
-![Confusion matrices of the chosen models, cropped images](images/confusion_matrices_cropped.png)
+![Confusion matrices of the chosen models, cropped images](graphs/confusion_matrices_cropped.png)
 
 Over the five splits together, the supervised model makes 16 errors in 873 predictions on full images and 18 on cropped images. The self-supervised model makes 6 and 0. Most of the supervised errors are on gumball and plasticine.
 
-![F1 per category for the chosen models, full images](images/f1_per_category.png)
+![F1 per category for the chosen models, full images](graphs/f1_per_category.png)
 
 ### Error analysis
 
-![Hard photos the chosen models got right, and photos they got wrong](images/error_analysis.png)
+![Hard photos the chosen models got right, and photos they got wrong](graphs/error_analysis.png)
 
 Seven of the supervised model's 16 errors on full images come from a single yellow plasticine ball.
 
-![Photos where the chosen models disagree](images/a_vs_b_disagreements.png)
+![Photos where the chosen models disagree](graphs/a_vs_b_disagreements.png)
 
 The two models fail on different photos. Only one photo fooled both.
 
 ### Embedding maps (UMAP)
 
-![UMAP of the embeddings of the chosen models, full images](images/umap_embeddings.png)
+![UMAP of the embeddings of the chosen models, full images](graphs/umap_embeddings.png)
 
 Each dot is a photo, and photos the model sees as similar land close together. Gumball and plasticine overlap for ConvNeXt-B, and sit next to each other but apart for DINOv2 ViT-L/14. The axes have no units, and distances between far-apart clusters are not exact.
 
 ### Most similar photos (retrieval)
 
-![Test photos and their five nearest training photos](images/retrieval.png)
+![Test photos and their five nearest training photos](graphs/retrieval.png)
 
 The nearest training photos almost always show the right category in these examples. They often share the background too, which suggests that the embeddings also capture the scene and not only the object.
 
 ### Augmentation
 
-![Effect of each augmentation on its own, full images](images/single_augmentations.png)
+![Effect of each augmentation on its own, full images](graphs/single_augmentations.png)
 
 Each augmentation on its own changes the average by less than one point. Rotation is the only one that helps Part B in all five splits. Adding all five together raised test macro-F1 by 0.6 points on average over all models and classifiers, on both full and cropped images.
 
 ### Few-shot learning
 
-![Few-shot macro-F1 against training photos per category, full images](images/few_shot.png)
+![Few-shot macro-F1 against training photos per category, full images](graphs/few_shot.png)
 
 With a single training photo per category, DINOv2 ViT-L/14 already reaches 84.7% on full images, while MoCo v3 reaches 44.3%. With five photos, DINOv2 ViT-L/14 reaches 97.8%. Each photo also contributes its five augmented copies.
 
 ### Fusion
 
-![Fusion of the best Part A and Part B embeddings, full images](images/fusion.png)
+![Fusion of the best Part A and Part B embeddings, full images](graphs/fusion.png)
 
 Joining the embeddings of ConvNeXt-B and DINOv2 ViT-L/14 gives 99.8% on the test set, against 99.6% for DINOv2 alone. In validation the order is reversed (98.4% against 98.7%), so fusion is not clearly better.
 
 ### Unknown categories (open-set test)
 
-![Open-set detection on full and cropped images](images/open_set.png)
+![Open-set detection on full and cropped images](graphs/open_set.png)
 
 The open-set test checks whether photos from the 12 left-out categories can be recognised as unknown, using the distance to the nearest category average. If 95% of known photos are kept, 70% of unknown photos are rejected on full images and 87% on cropped images.
 
