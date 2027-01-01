@@ -539,7 +539,7 @@ def main():
     parser.add_argument("--smoke", action="store_true", help="analyse the smoke-test run")
     args = parser.parse_args()
     smoke = args.smoke
-    out = common.work_dir(smoke) / "analysis"
+    out = common.work_dir(smoke) / f"analysis_split{common.SPLIT_SEED}"
     out.mkdir(parents=True, exist_ok=True)
 
     parts = {p: load_part(p, smoke) for p in ("A", "B")}
