@@ -31,12 +31,12 @@ warnings.filterwarnings("ignore", message=".*least populated class.*")   # tiny 
 # =====================================================================================================
 
 # ---- folders -----------------------------------------------------------------------------------------
-DATA_DIR = Path("data")            # dataset folder; every script also accepts --data "C:\...\dataset"
+DATA_DIR = Path("C:\\Users\\tamir\\Documents\\SCE documents\\Deep learning\\spheres2027_v1.1_dataset")            # dataset folder; every script also accepts --data "C:\...\dataset"
 WORK_DIR = Path("workspace")       # all generated files go here (embeddings, results, plots)
                                    # --smoke runs use "workspace_smoke" so they never mix with real results
 
 # ---- dataset -----------------------------------------------------------------------------------------
-IMAGE_COLUMN = "file"              # only used when the dataset has a metadata CSV:
+IMAGE_COLUMN = "crop_file"              # only used when the dataset has a metadata CSV:
                                    # "file" = the full photo, "crop_file" = the dataset's ready-made crop
 MIN_OBJECTS_PER_CLASS = 2          # a category needs at least this many PHYSICAL objects to be used.
                                    # With 1 object all its photos fall on one side of the split, so the
@@ -44,6 +44,7 @@ MIN_OBJECTS_PER_CLASS = 2          # a category needs at least this many PHYSICA
 
 # ---- train / test split and k-fold -------------------------------------------------------------------
 SEED = 42                          # one seed for everything random -> runs are repeatable
+SPLIT_SEED = 7                     # Control train-test split content
 TEST_FRACTION = 0.2                # share of each category's physical objects that go to the TEST set
 K_FOLDS = 5                        # k of the k-fold cross-validation inside the TRAIN set, used to choose
                                    # hyperparameters (each fold: "fit" part to train, "dev" part to score)
@@ -201,7 +202,7 @@ def work_dir(smoke=False):
 
 
 def results_dir(part, smoke=False):
-    return work_dir(smoke) / f"results_part{part}"
+    return work_dir(smoke) / f"results_part{part}_split{SPLIT_SEED}"
 
 
 def device():
@@ -406,7 +407,7 @@ def make_train_test_split(df):
         test_rows = rows[(df.split == "test").values]
         log("Using the dataset's own train/test split")
     else:
-        train_rows, test_rows = split_objects(df, rows, TEST_FRACTION, SEED)
+        train_rows, test_rows = split_objects(df, rows, TEST_FRACTION, SPLIT_SEED)
     assert_no_leakage(df, train_rows, test_rows, "train/test")
     return train_rows, test_rows
 
@@ -417,7 +418,7 @@ def make_kfold(df, train_rows):
     from sklearn.model_selection import StratifiedGroupKFold
     sub = df.loc[train_rows]
     n_splits = min(K_FOLDS, sub.object_id.nunique())
-    kfold = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=SEED)
+    kfold = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=SPLIT_SEED)
     folds = []
     for fit_pos, dev_pos in kfold.split(sub, sub.label, groups=sub.object_id):
         fit_rows, dev_rows = train_rows[fit_pos], train_rows[dev_pos]

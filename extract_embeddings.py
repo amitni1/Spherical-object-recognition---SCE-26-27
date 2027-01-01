@@ -302,7 +302,7 @@ def ensure_embeddings(model_keys, data_dir=None, smoke=False, force=False):
 
 def main():
     parser = argparse.ArgumentParser(description="Step 1: embeddings of every image for every model (done once).")
-    parser.add_argument("--data", required=True, help="dataset folder")
+    parser.add_argument("--data", default=str(common.DATA_DIR), help="dataset folder")
     parser.add_argument("--models", default=None, help="comma-separated model keys (default: both parts' lists)")
     parser.add_argument("--smoke", action="store_true", help="random weights: tests the pipeline, numbers mean nothing")
     parser.add_argument("--force", action="store_true", help="recompute even if saved embeddings are up to date")
